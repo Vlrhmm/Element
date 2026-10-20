@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+{% load static %}
+{# auth.html - save as logs/templates/auth.html #}
+{# One template for both the login page and the sign up page. The page value set by the view decides which links appear. #}
+{# These pages have no navigation bar because the visitor is not logged in yet. #}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="narrow">
+
+  <h1>{{ page_title }}</h1>
+
+  {# The csrf token is required on every POST form in Django. #}
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit">{% if page == "signup" %}Create account{% else %}Log in{% endif %}</button>
+  </form>
+
+  {# Link to the other page #}
+  {% if page == "signup" %}
+    <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+  {% else %}
+    <p>No account yet? <a href="{% url 'signup' %}">Sign up</a></p>
+  {% endif %}
+
+</body>
+</html>

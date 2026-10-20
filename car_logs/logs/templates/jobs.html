@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+{% load static %}
+{# jobs.html - save as logs/templates/jobs.html #}
+{# One template serves every page. Each view passes a page name and flags, and only the matching sections are shown. #}
+{# Double curly braces print a value. Curly-percent tags run logic such as loops and conditions. #}
+{# Do not write tag syntax inside comments, Django would try to run it. #}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# page_title is set by each view #}
+  <title>{{ page_title }}</title>
+  {# Link to logs/static/style.css. The static tag builds the file's address. #}
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+  {# TOP BAR: logo on the left, the logged-in user's name and the log out button on the right. #}
+  <header class="topbar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      {# Replace logs/static/logo.svg with your own logo file. Change the file name here if yours is a png. #}
+      <img src="{% static 'logo.svg' %}" alt="" width="32" height="32">
+      <span>Car Logs</span>
+    </a>
+    {# get_full_name is empty for accounts made on the sign up page, so the username is shown instead. #}
+    <span class="username">{{ user.get_full_name|default:user.username }}</span>
+    {# Logout must be a POST form in Django, so it is a button that looks like a link. #}
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit">Log out</button>
+    </form>
+  </header>
+
+  <div class="layout">
+
+    {# SIDEBAR: the url tag builds each link from the names in urls.py. aria-current marks the page you are on. #}
+    <nav class="sidebar">
+      <a href="{% url 'dashboard' %}" {% if page == "dashboard" %}aria-current="page"{% endif %}>Dashboard</a>
+      <a href="{% url 'book_job' %}" {% if page == "book" %}aria-current="page"{% endif %}>New booking</a>
+      <a href="{% url 'jobs' %}" {% if page == "jobs" %}aria-current="page"{% endif %}>Jobs</a>
+      <a href="{% url 'history' %}" {% if page == "history" %}aria-current="page"{% endif %}>History</a>
+      {# "user" is available in every template. Only the admin sees the next link. #}
+      {% if user.is_superuser %}
+        <a href="{% url 'all_bookings' %}" {% if page == "all_bookings" %}aria-current="page"{% endif %}>All bookings</a>
+      {% endif %}
+      <a href="{% url 'fleet' %}" {% if page == "fleet" %}aria-current="page"{% endif %}>Fleet</a>
+    </nav>
+
+    {# MAIN: the page content sits to the right of the sidebar #}
+    <main>
+
+  <h1>{{ page_title }}</h1>
+
+  {# DASHBOARD TOTALS: only on the main page #}
+  {% if page == "dashboard" %}
+    <p>Active bookings: {{ active_count }} | Ongoing: {{ ongoing_count }} | Cars in fleet: {{ car_count }}</p>
+  {% endif %}
+
+  {# CAR SEARCH FORM: on the dashboard and the search results page. Searches brands and cars only. #}
+  {% if page == "dashboard" or page == "search" %}
+    <form method="get" action="{% url 'search' %}">
+      <input type="text" name="q" value="{{ q }}" placeholder="Brand or plate number">
+      <button type="submit">Search cars</button>
+    </form>
+  {% endif %}
+
+  {# JOB SEARCH FORM: on the Jobs, History and All bookings pages. An empty action sends the search back to the same page. #}
+  {% if page == "jobs" or page == "history" or page == "all_bookings" %}
+    <form method="get" action="">
+      <input type="text" name="q" value="{{ q }}" placeholder="Car, plate or client">
+      <input type="date" name="date" value="{{ date_value }}">
+      <button type="submit">Search</button>
+    </form>
+  {% endif %}
+
+  {# BOOKING FORM: only on the New booking page. The csrf token is required on every POST form in Django. #}
+  {% if page == "book" %}
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="field">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button type="submit">Save booking</button>
+    </form>
+  {% endif %}
+
+  {# CARS: only on the search results page. Each matching brand is a heading with all of its cars under it. #}
+  {% if show_cars %}
+    {% for brand in brands %}
+      <h2>{{ brand.name }}</h2>
+      {% for car in brand.cars.all %}
+        <p>{{ car.license_number }} ({{ car.color }}) {{ car.note }}</p>
+      {% empty %}
+        <p>No cars for this brand.</p>
+      {% endfor %}
+    {% endfor %}
+
+    {# Cars found by licence plate #}
+    {% if cars %}
+      <h2>Cars matching the plate</h2>
+      {% for car in cars %}
+        <p>{{ car }} ({{ car.color }})</p>
+      {% endfor %}
+    {% endif %}
+
+    {# Shown only when something was typed and nothing matched #}
+    {% if q and not brands and not cars %}
+      <p>No brands or cars found.</p>
+    {% endif %}
+  {% endif %}
+
+  {# JOBS TABLE: on the Dashboard, Jobs, History and All bookings pages #}
+  {% if show_jobs %}
+    {% if jobs_heading %}<h2>{{ jobs_heading }}</h2>{% endif %}
+    <table>
+      <tr>
+        <th>Title</th>
+        <th>Car</th>
+        <th>Driver</th>
+        <th>Start</th>
+        <th>End</th>
+        <th>Days</th>
+        <th>Per day</th>
+        <th>Total</th>
+        <th>Location</th>
+        <th>Status</th>
+        {# Only the admin needs to see who made each booking #}
+        {% if user.is_superuser %}<th>Booked by</th>{% endif %}
+      </tr>
+      {# One table row is repeated for every job passed in by the view #}
+      {% for job in jobs %}
+      <tr>
+        <td>{{ job.title }}</td>
+        <td>{{ job.car }}</td>
+        <td>{{ job.driver }}</td>
+        <td>{{ job.start_date }}</td>
+        <td>{{ job.end_date }}</td>
+        {# number_of_days and total_price are calculated in models.py #}
+        <td>{{ job.number_of_days }}</td>
+        <td>{{ job.price_per_day }}</td>
+        <td>{{ job.total_price }}</td>
+        <td>{{ job.location }}</td>
+        {# get_status_display shows the label such as Booked instead of the stored value booked #}
+        <td>{{ job.get_status_display }}</td>
+        {% if user.is_superuser %}<td>{{ job.booked_by.username }}</td>{% endif %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="11">No jobs found.</td></tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+
+  {# FLEET: only on the fleet page. Brands, each listing its cars. #}
+  {% if show_fleet %}
+    {% for brand in brands %}
+      <h2>{{ brand.name }}</h2>
+      <table>
+        <tr><th>Licence number</th><th>Colour</th><th>Note</th></tr>
+        {# brand.cars comes from related_name cars on Car.brand in models.py #}
+        {% for car in brand.cars.all %}
+        <tr>
+          <td>{{ car.license_number }}</td>
+          <td>{{ car.color }}</td>
+          <td>{{ car.note }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No cars for this brand.</td></tr>
+        {% endfor %}
+      </table>
+    {% empty %}
+      <p>No brands added yet.</p>
+    {% endfor %}
+  {% endif %}
+
+    </main>
+  </div>
+
+</body>
+</html>

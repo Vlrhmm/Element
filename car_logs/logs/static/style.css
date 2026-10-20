@@ -1,0 +1,329 @@
+/* style.css - save as logs/static/style.css */
+/* The template mostly uses plain tags (h1, h2, form, table), so most rules below
+   target those tags directly. The few classes (topbar, sidebar, layout, stack,
+   field) are used for the page layout and the stacked forms. */
+
+/* ---------- Colours and fonts, defined once and reused below ---------- */
+:root {
+  --ink: #16202e;      /* main text */
+  --navy: #1b2a41;     /* top bar, table headers, buttons */
+  --slate: #5b6675;    /* secondary text */
+  --paper: #f4f6f8;    /* page background */
+  --white: #ffffff;    /* table, sidebar and input background */
+  --line: #d9dee4;     /* borders */
+  --brass: #a67c3b;    /* accent: focus ring and the current page in the sidebar */
+  --font: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --topbar-height: 56px;
+}
+
+/* ---------- Page ---------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Narrow centred layout for the login and sign up pages (no top bar or sidebar) */
+body.narrow {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 64px 16px 48px;
+}
+
+/* ---------- Top bar: logo, user name, log out ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--topbar-height);
+  padding: 0 20px;
+  background: var(--navy);
+  color: #e8ecf1;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;   /* pushes the user name and log out to the right */
+  color: var(--white);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.brand img {
+  display: block;
+  border-radius: 6px;
+}
+
+.username {
+  color: #e8ecf1;
+}
+
+/* Log out looks like a link, not a filled button */
+.topbar form {
+  display: flex;
+  margin: 0;
+}
+
+.topbar button {
+  padding: 6px 12px;
+  background: transparent;
+  color: #e8ecf1;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.topbar button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Layout: sidebar on the left, content on the right ---------- */
+.layout {
+  display: flex;
+  min-height: calc(100vh - var(--topbar-height));
+}
+
+.sidebar {
+  flex: 0 0 220px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0;
+  background: var(--white);
+  border-right: 1px solid var(--line);
+}
+
+.sidebar a {
+  padding: 10px 20px;
+  color: var(--ink);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+
+.sidebar a:hover {
+  background: var(--paper);
+}
+
+/* The page you are on */
+.sidebar a[aria-current="page"] {
+  border-left-color: var(--brass);
+  background: var(--paper);
+  font-weight: 600;
+}
+
+main {
+  flex: 1;
+  min-width: 0;          /* lets wide tables scroll instead of stretching the page */
+  padding: 8px 28px 48px;
+}
+
+/* ---------- Headings ---------- */
+h1 {
+  margin: 24px 0 8px;
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin: 28px 0 10px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 8px 0;
+  max-width: 70ch;
+}
+
+/* ---------- Search forms ---------- */
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 24px;
+}
+
+input[type="text"],
+input[type="date"] {
+  padding: 9px 12px;
+  min-width: 220px;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+}
+
+button {
+  padding: 9px 18px;
+  background: var(--navy);
+  color: var(--white);
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #13203a;
+}
+
+/* Visible keyboard focus on every control */
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* ---------- Stacked forms (booking, login, sign up) ---------- */
+/* Stacks the fields vertically instead of the row layout used by the search forms */
+form.stack {
+  display: block;
+  max-width: 560px;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* Help text under a form field (password rules) */
+.helptext {
+  margin-top: 4px;
+  color: var(--slate);
+  font-size: 0.85rem;
+}
+
+.helptext ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+/* Validation messages shown under a field */
+.errorlist {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #a12b2b;
+}
+
+/* ---------- Tables ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+th {
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+tr:nth-child(even) td {
+  background: #f8f9fb;
+}
+
+tr:hover td {
+  background: #eef1f5;
+}
+
+/* Days, Per day and Total columns in the jobs table are numbers, so align right */
+td:nth-child(n+6):nth-child(-n+8),
+th:nth-child(n+6):nth-child(-n+8) {
+  text-align: right;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 800px) {
+  /* The sidebar becomes a row of links above the content */
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sidebar a {
+    padding: 8px 12px;
+    border-left: 0;
+    border-bottom: 3px solid transparent;
+  }
+
+  .sidebar a[aria-current="page"] {
+    border-bottom-color: var(--brass);
+  }
+
+  main {
+    padding: 8px 16px 48px;
+  }
+
+  /* The jobs table has many columns, so let it scroll sideways instead of squashing */
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  input[type="text"],
+  input[type="date"] {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}

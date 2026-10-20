@@ -20,7 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-^g*ht+7k)4&kbfhah4&&$@!)r7#+@i2g7ju%u&mj@l&e*=_#59'
+SECRET_KEY = 'django-insecure-0sz&_x^jhmu&k25h)bt^1#lo0&n88hr%pm+s4u%f(r^)ug&0ug'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'logs',
 ]
 
 MIDDLEWARE = [
@@ -75,10 +76,10 @@ WSGI_APPLICATION = 'car_logs.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'Postgres-eUj0',
+        'NAME': 'carlogs',
         'USER': 'postgres',
-        'PASSWORD': 'iRshUQhaNcKqaPBNdcoqmXQMDwtehfEO',
-        'HOST': 'postgres-euj0.railway.internal',
+        'PASSWORD': 'aniferenme',
+        'HOST': 'localhost',
         'PORT': '5432',
     }
 }
@@ -129,3 +130,7 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "dashboard"
+LOGOUT_REDIRECT_URL = "login"
